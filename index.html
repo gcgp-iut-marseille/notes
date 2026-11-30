@@ -220,7 +220,7 @@
 
     <details id="bloc-absences" hidden>
       <summary>Mes absences</summary>
-      <p class="discret" id="resume-absences"></p>
+      <p class="discret" id="resume-absences" style="white-space: pre-line"></p>
       <ul class="liste" id="absences-non-validees"></ul>
     </details>
 
@@ -362,7 +362,7 @@
       const h = (v) => nombre.format(v || 0) + " h";
       const pl = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
       $("resume-absences").textContent = pl(abs.validees, "absence justifiée") + " (" + h(abs.heuresValidees) + ")" + " · " + pl(abs.nonValidees, "absence non justifiée") + " (" + h(abs.heuresNonValidees) + ")";
-      $("resume-absences").textContent += " · Visio : " + (abs.visio || 0) + " non connecté" + ((abs.visio || 0) > 1 ? "s" : "") + " (" + h(abs.heuresVisio) + ")";
+      $("resume-absences").textContent += "\nVisio : " + (abs.visio || 0) + " non connecté" + ((abs.visio || 0) > 1 ? "s" : "") + " (" + h(abs.heuresVisio) + ")";
       (abs.detailNonValidees || []).forEach((a) => {
         listeAbs.appendChild(el("li", null, [
           el("span", null, [a.cours, el("span", { class: "matiere-date", text: a.date + " à " + a.heure + (a.duree ? " · " + nombre.format(a.duree) + " h" : "") })]),
