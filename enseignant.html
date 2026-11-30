@@ -489,7 +489,8 @@
       ]));
     });
     const blocAbs = el("div", { class: "detail-bloc" }, [
-      el("h3", { text: "Absences" }, [el("small", { text: nb1.format(a.heuresNonValidees) + " h non justifiées · " + nb1.format(a.heuresValidees) + " h justifiées" })])
+      el("h3", { text: "Absences" }, [el("small", { text: nb1.format(a.heuresNonValidees) + " h non justifiées · " + nb1.format(a.heuresValidees) + " h justifiées" })]),
+      el("p", { class: "discret", text: "Visio : " + (a.visio || 0) + " non connecté" + ((a.visio || 0) > 1 ? "s" : "") + " (" + nb1.format(a.heuresVisio || 0) + " h), non comptés dans les absences." })
     ]);
     if ((a.detailNonValidees || []).length) blocAbs.appendChild(ulA);
     else blocAbs.appendChild(el("p", { class: "discret", text: "Aucune absence non justifiée." }));
