@@ -268,6 +268,14 @@
     </div>
 
     <div id="vue-matieres" hidden>
+      <div class="filtres" id="bloc-ametice">
+        <div class="champ">
+          <label for="export-matiere" class="discret">Exporter pour Ametice</label>
+          <select id="export-matiere"><option value="">Toutes les matières</option></select>
+        </div>
+        <button type="button" id="export-ametice" class="bouton" style="width:auto;padding:8px 14px">Télécharger le CSV</button>
+        <span class="discret" id="export-etat"></span>
+      </div>
       <div class="tableau-cadre">
         <table>
           <thead><tr id="entetes-matieres"></tr></thead>
@@ -725,6 +733,7 @@
     if (colonnes().map((c) => c.cle).indexOf(etat.tri.cle) === -1) etat.tri = { cle: "alerte", sens: -1 };
     if (colsMat().map((c) => c.cle).indexOf(etat.triMat.cle) === -1) etat.triMat = { cle: "moyenne", sens: 1 };
 
+    remplirExportAmetice();
     rendreLegende();
     rendreTout();
 
@@ -752,6 +761,37 @@
     const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "dashboard", motDePasse: etat.mdp, promo: promo }) });
     return res.json();
   }
+
+  function remplirExportAmetice() {
+    const sel = $("export-matiere");
+    const courant = sel.value;
+    sel.textContent = "";
+    sel.appendChild(el("option", { value: "", text: "Toutes les matières" }));
+    Object.keys(etat.donnees.statsMatieres || {}).forEach((m) => sel.appendChild(el("option", { value: m, text: m })));
+    sel.value = courant;
+    $("bloc-ametice").hidden = anciennePromo();
+  }
+
+  $("export-ametice").addEventListener("click", async () => {
+    const bouton = $("export-ametice"), info = $("export-etat");
+    bouton.disabled = true;
+    info.textContent = "Préparation…";
+    try {
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "ametice", motDePasse: etat.mdp, matiere: $("export-matiere").value }) });
+      const d = await res.json();
+      if (!d.success) { info.textContent = d.error || "Export impossible."; return; }
+      const blob = new Blob(["\ufeff" + d.csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = d.nomFichier;
+      document.body.appendChild(a); a.click(); a.remove();
+      info.textContent = d.nbEtudiants + " étudiants · " + d.colonnes.length + " colonne" + (d.colonnes.length > 1 ? "s" : "");
+    } catch (err) {
+      info.textContent = "Impossible de joindre le serveur.";
+    } finally {
+      bouton.disabled = false;
+    }
+  });
 
   $("formulaire").addEventListener("submit", async (ev) => {
     ev.preventDefault();
