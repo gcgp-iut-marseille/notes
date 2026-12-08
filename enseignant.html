@@ -342,7 +342,7 @@
 
   const codesAffiches = () => (etat.filtreUE ? [etat.filtreUE] : etat.codes);
   const nomCompetence = (c) => (NOMS_COMPETENCES[c] || c);
-  const nomAffiche = (e) => e.nom || e.numero;
+  const nomAffiche = (e) => e.nom || e.numeroEtudiant || e.numero;
 
   function niveauEtudiant(e) {
     let n = "aucune";
@@ -503,7 +503,11 @@
     if ((a.detailNonValidees || []).length) blocAbs.appendChild(ulA);
     else blocAbs.appendChild(el("p", { class: "discret", text: "Aucune absence non justifiée." }));
     if (!anciennePromo()) grille.appendChild(blocAbs);
-    return grille;
+    const bloc = el("div", { class: "detail-etudiant" }, [
+      el("p", { class: "discret", text: "N° étudiant : " + (e.numeroEtudiant || "—") }),
+      grille
+    ]);
+    return bloc;
   }
 
   function rendreEtudiants() {
@@ -516,7 +520,7 @@
     const liste = etat.donnees.etudiants
       .filter((e) => !etat.alertesSeulement || niveauEtudiant(e) !== "aucune")
       .filter((e) => !etat.absSeulement || heuresNJ(e) > FRANCHISE_H)
-      .filter((e) => !q || (e.nom + " " + e.numero).toLowerCase().indexOf(q) !== -1)
+      .filter((e) => !q || (e.nom + " " + (e.numeroEtudiant || "")).toLowerCase().indexOf(q) !== -1)
       .sort(comparer);
 
     if (!liste.length) {
@@ -531,7 +535,7 @@
       const tr = el("tr");
       const bouton = el("button", { type: "button", class: "lien-etu", "aria-expanded": ouvert ? "true" : "false", text: nomAffiche(e) });
       bouton.addEventListener("click", () => { etat.ouverts[e.numero] = !etat.ouverts[e.numero]; rendreEtudiants(); });
-      tr.appendChild(el("td", null, [bouton, e.nom ? el("span", { class: "etu-num", text: " " + e.numero }) : ""]));
+      tr.appendChild(el("td", null, [bouton]));
 
       if (!etat.filtreUE) {
         const tdM = el("td", { class: "ue" });
