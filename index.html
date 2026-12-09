@@ -172,6 +172,9 @@
   details:not([open]) > summary::after { content: "▸"; }
 
   .mention { margin-top: 12px; }
+  .resume-liste { margin: 0 0 8px; padding-left: 18px; }
+  .resume-liste li { margin-bottom: 3px; }
+  .resume-liste strong { color: var(--encre); }
 </style>
 </head>
 <body>
@@ -220,7 +223,7 @@
 
     <details id="bloc-absences" hidden>
       <summary>Mes absences</summary>
-      <p class="discret" id="resume-absences" style="white-space: pre-line"></p>
+      <ul class="discret resume-liste" id="resume-absences"></ul>
       <ul class="liste" id="absences-non-validees"></ul>
     </details>
 
@@ -344,8 +347,9 @@
     const bonus = Number((reponse.notes || {})["Total Bonus"]) || 0;
     const mention = $("mention-bonus");
     if (bonus > 0) {
-      mention.textContent = "Un bonus de +" + nombre.format(bonus) + " point est inclus dans tes moyennes de compétences.";
-      if (bonus > 1) mention.textContent = mention.textContent.replace("point est", "points sont");
+      mention.textContent = "";
+      mention.appendChild(el("strong", { text: "Bonus :" }));
+      mention.appendChild(document.createTextNode(" +" + nombre.format(bonus) + (bonus > 1 ? " points sont inclus" : " point est inclus") + " dans tes moyennes de compétences."));
       mention.hidden = false;
     } else {
       mention.hidden = true;
@@ -364,8 +368,12 @@
     if (abs && typeof abs.validees === "number") {
       const h = (v) => nombre.format(v || 0) + " h";
       const pl = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
-      $("resume-absences").textContent = pl(abs.validees, "absence justifiée") + " (" + h(abs.heuresValidees) + ")" + " · " + pl(abs.nonValidees, "absence non justifiée") + " (" + h(abs.heuresNonValidees) + ")";
-      $("resume-absences").textContent += "\nVisio : " + (abs.visio || 0) + " non connecté" + ((abs.visio || 0) > 1 ? "s" : "") + " (" + h(abs.heuresVisio) + ")";
+      const resume = $("resume-absences");
+      resume.textContent = "";
+      const ligne = (titre, texte) => resume.appendChild(el("li", null, [el("strong", { text: titre }), " " + texte]));
+      ligne("Justifiées :", pl(abs.validees, "absence") + " (" + h(abs.heuresValidees) + ")");
+      ligne("Non justifiées :", pl(abs.nonValidees, "absence") + " (" + h(abs.heuresNonValidees) + ")");
+      ligne("Visio :", (abs.visio || 0) + " non connecté" + ((abs.visio || 0) > 1 ? "s" : "") + " (" + h(abs.heuresVisio) + ")");
       (abs.detailNonValidees || []).forEach((a) => {
         listeAbs.appendChild(el("li", null, [
           el("span", null, [a.cours, el("span", { class: "matiere-date", text: a.date + " à " + a.heure + (a.duree ? " · " + nombre.format(a.duree) + " h" : "") })]),
