@@ -244,6 +244,7 @@
         <select id="filtre-promo">
           <option value="">2026-2027 (en cours)</option>
           <option value="2526">2025-2026</option>
+          <option value="2425">2024-2025</option>
         </select>
       </div>
       <div class="champ">
@@ -362,7 +363,7 @@
     return m;
   }
 
-  const anciennePromo = () => etat.promo === "2526";
+  const anciennePromo = () => etat.promo === "2526" || etat.promo === "2425";
   const heuresNJ = (e) => (e.absences ? e.absences.heuresNonValidees || 0 : 0);
 
   /* ---------- Synthèse ---------- */
@@ -574,13 +575,15 @@
     { cle: "plage", libelle: "Min – max" },
     { cle: "refMoyenne", libelle: "Promo 25-26" },
     { cle: "delta", libelle: "Écart" },
+    { cle: "refMoyenne2", libelle: "Promo 24-25" },
+    { cle: "delta2", libelle: "Écart" },
     { cle: "pctSous10", libelle: "Sous 10" },
     { cle: "abs", libelle: "Absents" },
     { cle: "distribution", libelle: "Répartition des notes" }
   ];
 
   function colsMat() {
-    return COLS_MAT.filter((c) => !(anciennePromo() && (c.cle === "refMoyenne" || c.cle === "delta")));
+    return COLS_MAT.filter((c) => !(anciennePromo() && (c.cle === "refMoyenne" || c.cle === "delta" || c.cle === "refMoyenne2" || c.cle === "delta2")));
   }
 
   function lignesMatieres() {
@@ -596,8 +599,11 @@
         const s = stats[m];
         const ref = (etat.donnees.reference2526 || {})[m] || null;
         const refMoyenne = ref && typeof ref.moyenne === "number" ? ref.moyenne : null;
+        const ref2 = (etat.donnees.reference2425 || {})[m] || null;
+        const refMoyenne2 = ref2 && typeof ref2.moyenne === "number" ? ref2.moyenne : null;
         return Object.assign({ matiere: m, pctSous10: s.n ? s.sous10 / s.n : null, plage: s.min,
-          ref: ref, refMoyenne: refMoyenne, delta: (refMoyenne !== null && s.moyenne !== null) ? s.moyenne - refMoyenne : null }, s);
+          ref: ref, refMoyenne: refMoyenne, delta: (refMoyenne !== null && s.moyenne !== null) ? s.moyenne - refMoyenne : null,
+          ref2: ref2, refMoyenne2: refMoyenne2, delta2: (refMoyenne2 !== null && s.moyenne !== null) ? s.moyenne - refMoyenne2 : null }, s);
       });
   }
 
@@ -648,6 +654,8 @@
         el("td", { class: "ue", text: m.min === null ? "—" : nb1.format(m.min) + " – " + nb1.format(m.max) }),
         anciennePromo() ? "" : el("td", { class: "ue" }, m.ref ? [el("span", { text: nb2.format(m.ref.moyenne) }), el("span", { class: "ue-detail", text: m.ref.n + " notes" })] : ["—"]),
         anciennePromo() ? "" : celluleDelta(m.delta),
+        anciennePromo() ? "" : el("td", { class: "ue" }, m.ref2 ? [el("span", { text: nb2.format(m.ref2.moyenne) }), el("span", { class: "ue-detail", text: m.ref2.n + " notes" })] : ["—"]),
+        anciennePromo() ? "" : celluleDelta(m.delta2),
         el("td", { class: "ue", text: m.pctSous10 === null ? "—" : Math.round(m.pctSous10 * 100) + " % (" + m.sous10 + ")" }),
         el("td", { class: "ue", text: String(m.abs) + (m.val ? " · " + m.val + " val." : "") }),
         el("td", null, [histogramme(m)])
@@ -684,6 +692,9 @@
     if (m.ref && m.ref.distribution) {
       cadre.appendChild(el("div", { class: "distri-bloc" }, [el("div", { class: "distri-an", text: "2025-26" }), barres(m.ref.distribution, m.ref.n, "ref"), el("div", { class: "distri-lib", text: m.ref.distribution.join(" · ") })]));
     }
+    if (m.ref2 && m.ref2.distribution) {
+      cadre.appendChild(el("div", { class: "distri-bloc" }, [el("div", { class: "distri-an", text: "2024-25" }), barres(m.ref2.distribution, m.ref2.n, "ref"), el("div", { class: "distri-lib", text: m.ref2.distribution.join(" · ") })]));
+    }
     return cadre;
   }
 
@@ -710,7 +721,7 @@
   function rendreTout() {
     const n = etat.donnees.etudiants.length;
     const alertes = etat.donnees.etudiants.filter((e) => niveauEtudiant(e) !== "aucune").length;
-    $("resume").textContent = (anciennePromo() ? "Promotion 2025-2026 · " : "Promotion 2026-2027 · ") + n + " étudiants, " + alertes + " en alerte ou à surveiller";
+    $("resume").textContent = (etat.promo === "2526" ? "Promotion 2025-2026 · " : etat.promo === "2425" ? "Promotion 2024-2025 · " : "Promotion 2026-2027 · ") + n + " étudiants, " + alertes + " en alerte ou à surveiller";
     rendreSynthese();
     const vueEtu = etat.vue === "etudiants";
     $("vue-etudiants").hidden = !vueEtu;
