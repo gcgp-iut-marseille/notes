@@ -189,15 +189,15 @@
   .abs-chiffre.haute { color: var(--echec); }
 
   /* ---------- Matières ---------- */
-  .distri { display: inline-flex; align-items: flex-end; gap: 3px; height: 34px; }
+  .distri { display: inline-flex; align-items: flex-end; gap: 2px; height: 34px; }
   .distri span { display: block; width: 14px; background: var(--primaire); border-radius: 2px 2px 0 0; min-height: 2px; }
   .distri span.r { background: var(--echec); }
   .distri span.m { background: var(--vigilance); }
   .distri-lib { font-size: 0.75rem; color: var(--encre-douce); white-space: nowrap; }
   .distri-duo { display: flex; gap: 14px; align-items: flex-start; }
-  .distri-bloc { width: 96px; flex: none; }
-  .distri-bloc .distri-lib { font-size: 0.68rem; letter-spacing: 0; }
-  .distri-bloc .distri span { width: 12px; }
+  .distri-bloc { width: 104px; flex: none; }
+  .distri-bloc .distri-lib { font-size: 0.62rem; letter-spacing: 0; }
+  .distri-bloc .distri span { width: 10px; }
   .distri-an { font-size: 0.7rem; color: var(--encre-douce); margin-bottom: 4px; }
   .distri.ref span { opacity: 0.45; }
   .ue-moyenne.delta-bas { color: var(--echec); }
@@ -673,12 +673,12 @@
   }
 
   function barres(distribution, n, classeBase) {
-    const tr = etat.donnees.tranches || ["0–5", "5–10", "10–15", "15–20"];
+    const tr = etat.donnees.tranches || ["0–2,5", "2,5–5", "5–7,5", "7,5–10", "10–12,5", "12,5–15", "15–17,5", "17,5–20"];
     const part = distribution.map((v) => (n ? v / n : 0));
     const max = Math.max.apply(null, part.concat([0.01]));
     const boite = el("div", { class: "distri " + classeBase, role: "img", "aria-label": "Répartition par tranche : " + distribution.map((v, i) => tr[i] + " : " + v).join(", ") });
     distribution.forEach((v, i) => {
-      const barre = el("span", { class: i < 2 ? "r" : "", title: tr[i] + " : " + v + " étudiants" });
+      const barre = el("span", { class: i < 4 ? "r" : "", title: tr[i] + " : " + v + " étudiants" });
       barre.style.height = Math.max(2, Math.round((part[i] / max) * 30)) + "px";
       boite.appendChild(barre);
     });
@@ -712,7 +712,7 @@
       "Moyenne générale : moyenne simple des moyennes de compétence." }));
     l.appendChild(el("p", { text:
       "Absences non justifiées : en rouge au-delà de " + FRANCHISE_H + " h (franchise). Matière « à examiner » : moyenne sous " + etat.seuils.validation +
-      " ou au moins la moitié des étudiants sous " + etat.seuils.validation + ". Répartition : tranches de 5 points (0–5, 5–10, 10–15, 15–20), hauteur des barres proportionnelle à la part de la promo ; barres pâles : promo 2025-26. Écart : moyenne de cette année moins celle de 2025-26 (rouge si au moins 1 point en dessous, vert si au moins 1 point au-dessus)." }));
+      " ou au moins la moitié des étudiants sous " + etat.seuils.validation + ". Répartition : tranches de 2,5 points (de 0 à 20), hauteur des barres proportionnelle à la part de la promo ; barres pâles : promo 2025-26. Écart : moyenne de cette année moins celle de 2025-26 (rouge si au moins 1 point en dessous, vert si au moins 1 point au-dessus)." }));
     if (etat.donnees.erreurAbsences) {
       l.appendChild(el("p", { text: "Absences indisponibles : " + etat.donnees.erreurAbsences }));
     }
