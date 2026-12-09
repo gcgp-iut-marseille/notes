@@ -307,7 +307,7 @@
   const etat = {
     donnees: null,
     codes: [],
-    seuils: { zscore: -1.5, tendance: -1.5, validation: 10 },
+    seuils: { zscore: -1.5, tendance: -1.5, validation: 10, minNotes: 3 },
     vue: "etudiants",
     filtreUE: "",
     tri: { cle: "alerte", sens: -1 },
@@ -695,9 +695,9 @@
     l.textContent = "";
     l.appendChild(el("p", { text:
       "Alerte : dans une compétence, la moyenne est à plus de " + z + " écart-type sous la moyenne de la promotion, " +
-      "et elle a baissé d’au moins " + t + " point depuis la mise à jour précédente des notes. À surveiller : un seul de ces deux critères." }));
+      "et elle a baissé d’au moins " + t + " point de plus que la moyenne de la promo depuis la mise à jour précédente des notes (critère évalué à partir de " + (etat.seuils.minNotes || 3) + " notes dans la compétence). À surveiller : un seul de ces deux critères." }));
     l.appendChild(el("p", { text:
-      "z : écart à la moyenne de la promotion, en écarts-types. évol. : variation depuis la mise à jour précédente (affichée dès qu’il existe deux mises à jour). " +
+      "z : écart à la moyenne de la promotion, en écarts-types. évol. : variation de l’étudiant depuis la mise à jour précédente (affichée dès qu’il existe deux mises à jour) ; l’alerte la compare à la variation moyenne de la promo, pour ne pas signaler un examen difficile. " +
       "Moyenne générale : moyenne simple des moyennes de compétence." }));
     l.appendChild(el("p", { text:
       "Absences non justifiées : en rouge au-delà de " + FRANCHISE_H + " h (franchise). Matière « à examiner » : moyenne sous " + etat.seuils.validation +
