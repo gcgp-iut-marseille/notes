@@ -208,6 +208,9 @@
   .badge.examen { background: var(--vigilance-fond); color: var(--vigilance); }
   .legende { margin-top: 12px; max-width: 80ch; }
   .legende p + p { margin-top: 6px; }
+  .legende-liste { margin: 0; padding-left: 18px; }
+  .legende-liste li { margin-bottom: 5px; }
+  .legende-liste strong { color: var(--encre); }
 </style>
 </head>
 <body>
@@ -314,7 +317,7 @@
     seuils: { zscore: -1.5, tendance: -1.5, validation: 10, minNotes: 3 },
     vue: "etudiants",
     filtreUE: "",
-    tri: { cle: "alerte", sens: -1 },
+    tri: { cle: "nom", sens: 1 },
     triMat: { cle: "moyenne", sens: 1 },
     alertesSeulement: false,
     absSeulement: false,
@@ -573,7 +576,6 @@
   const COLS_MAT = [
     { cle: "matiere", libelle: "Matière" },
     { cle: "moyenne", libelle: "Moyenne" },
-    { cle: "abs", libelle: "Absents" },
     { cle: "ecartType", libelle: "Écart-type" },
     { cle: "mediane", libelle: "Médiane" },
     { cle: "plage", libelle: "Min – max" },
@@ -581,6 +583,7 @@
     { cle: "delta", libelle: "Écart" },
     { cle: "refMoyenne2", libelle: "Promo 24-25" },
     { cle: "delta2", libelle: "Écart" },
+    { cle: "abs", libelle: "Absents" },
     { cle: "pctSous10", libelle: "Sous 10" },
     { cle: "distribution", libelle: "Répartition des notes" }
   ];
@@ -652,7 +655,6 @@
         tdNom,
         el("td", { class: "ue" }, [el("span", { class: "ue-moyenne" + (m.moyenne !== null && m.moyenne < etat.seuils.validation ? " basse" : ""), text: m.moyenne === null ? "—" : nb2.format(m.moyenne) }),
                                    el("span", { class: "ue-detail", text: m.n + " notes" })]),
-        el("td", { class: "ue", text: String(m.abs) + (m.val ? " · " + m.val + " val." : "") }),
         el("td", { class: "ue", text: m.ecartType === null ? "—" : nb2.format(m.ecartType) }),
         el("td", { class: "ue", text: m.mediane === null ? "—" : nb1.format(m.mediane) }),
         el("td", { class: "ue", text: m.min === null ? "—" : nb1.format(m.min) + " – " + nb1.format(m.max) }),
@@ -660,6 +662,7 @@
         anciennePromo() ? "" : celluleDelta(m.delta),
         anciennePromo() ? "" : el("td", { class: "ue" }, m.ref2 ? [el("span", { text: nb2.format(m.ref2.moyenne) }), el("span", { class: "ue-detail", text: m.ref2.n + " notes" })] : ["—"]),
         anciennePromo() ? "" : celluleDelta(m.delta2),
+        el("td", { class: "ue", text: String(m.abs) + (m.val ? " · " + m.val + " val." : "") }),
         el("td", { class: "ue", text: m.pctSous10 === null ? "—" : Math.round(m.pctSous10 * 100) + " % (" + m.sous10 + ")" }),
         el("td", null, [histogramme(m)])
       ]);
@@ -711,15 +714,18 @@
     const t = nb1.format(Math.abs(etat.seuils.tendance));
     const l = $("legende");
     l.textContent = "";
-    l.appendChild(el("p", { text:
-      "Alerte : dans une compétence, la moyenne est à plus de " + z + " écart-type sous la moyenne de la promotion, " +
-      "et elle a baissé d’au moins " + t + " point de plus que la moyenne de la promo depuis la mise à jour précédente des notes (critère évalué à partir de " + (etat.seuils.minNotes || 3) + " notes dans la compétence). À surveiller : un seul de ces deux critères." }));
-    l.appendChild(el("p", { text:
-      "z : écart à la moyenne de la promotion, en écarts-types. évol. : variation de l’étudiant depuis la mise à jour précédente (affichée dès qu’il existe deux mises à jour) ; l’alerte la compare à la variation moyenne de la promo, pour ne pas signaler un examen difficile. " +
-      "Moyenne générale : moyenne simple des moyennes de compétence." }));
-    l.appendChild(el("p", { text:
-      "Absences non justifiées : en rouge au-delà de " + FRANCHISE_H + " h (franchise). Matière « à examiner » : moyenne sous " + etat.seuils.validation +
-      " ou au moins la moitié des étudiants sous " + etat.seuils.validation + ". Répartition : tranches de 5 points (0–5, 5–10, 10–15, 15–20), hauteur des barres proportionnelle à la part de la promo ; barres pâles : promo 2025-26. Écart : moyenne de cette année moins celle de 2025-26 (rouge si au moins 1 point en dessous, vert si au moins 1 point au-dessus)." }));
+    const ligne = (titre, texte) => el("li", null, [el("strong", { text: titre }), " " + texte]);
+    l.appendChild(el("ul", { class: "legende-liste" }, [
+      ligne("Alerte :", "dans une compétence, la moyenne est à plus de " + z + " écart-type sous la moyenne de la promotion, et elle a baissé d’au moins " + t + " point de plus que la moyenne de la promo depuis la mise à jour précédente (évalué à partir de " + (etat.seuils.minNotes || 3) + " notes dans la compétence)."),
+      ligne("À surveiller :", "un seul de ces deux critères est rempli."),
+      ligne("z :", "écart à la moyenne de la promotion, en écarts-types."),
+      ligne("évol. :", "variation de l’étudiant depuis la mise à jour précédente (affichée dès qu’il existe deux mises à jour). L’alerte la compare à la variation moyenne de la promo, pour ne pas signaler un examen difficile."),
+      ligne("Moyenne générale :", "moyenne simple des moyennes de compétence."),
+      ligne("Absences non justifiées :", "en rouge au-delà de " + FRANCHISE_H + " h (franchise)."),
+      ligne("Matière « à examiner » :", "moyenne sous " + etat.seuils.validation + " ou au moins la moitié des étudiants sous " + etat.seuils.validation + "."),
+      ligne("Répartition :", "tranches de 5 points (0–5, 5–10, 10–15, 15–20), hauteur des barres proportionnelle à la part de la promo ; barres pâles : promos précédentes."),
+      ligne("Écart :", "moyenne de cette année moins celle de la promo précédente (rouge si au moins 1 point en dessous, vert si au moins 1 point au-dessus).")
+    ]));
     if (etat.donnees.erreurAbsences) {
       l.appendChild(el("p", { text: "Absences indisponibles : " + etat.donnees.erreurAbsences }));
     }
@@ -752,7 +758,7 @@
     etat.codes.forEach((c) => sel.appendChild(el("option", { value: c, text: nomCompetence(c) + " (" + c + ")" })));
     etat.filtreUE = "";
     sel.value = "";
-    if (colonnes().map((c) => c.cle).indexOf(etat.tri.cle) === -1) etat.tri = { cle: "alerte", sens: -1 };
+    if (colonnes().map((c) => c.cle).indexOf(etat.tri.cle) === -1) etat.tri = { cle: "nom", sens: 1 };
     if (colsMat().map((c) => c.cle).indexOf(etat.triMat.cle) === -1) etat.triMat = { cle: "moyenne", sens: 1 };
 
     remplirExportAmetice();
@@ -857,7 +863,7 @@
   $("onglet-matieres").addEventListener("click", () => { etat.vue = "matieres"; rendreTout(); });
   $("filtre-ue").addEventListener("change", (ev) => {
     etat.filtreUE = ev.target.value;
-    if (colonnes().map((c) => c.cle).indexOf(etat.tri.cle) === -1) etat.tri = { cle: "alerte", sens: -1 };
+    if (colonnes().map((c) => c.cle).indexOf(etat.tri.cle) === -1) etat.tri = { cle: "nom", sens: 1 };
     rendreTout();
   });
   $("recherche").addEventListener("input", (ev) => { etat.recherche = ev.target.value; rendreEtudiants(); });
