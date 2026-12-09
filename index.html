@@ -318,7 +318,7 @@
     if (valeur === "ABS" || valeur === "VAL") {
       return el("li", null, [
         el("span", null, [matiere].concat(sousTitre ? [el("span", { class: "matiere-date", text: sousTitre })] : [])),
-        el("span", { class: "note discret", text: valeur === "ABS" ? "Absent" : "Validé" })
+        el("span", { class: "note discret", text: valeur === "ABS" ? (etudianteFeminin ? "Absente" : "Absent") : (etudianteFeminin ? "Validée" : "Validé") })
       ]);
     }
     const gauche = el("span", null, [matiere]);
@@ -329,7 +329,10 @@
     return el("li", null, [gauche, droite]);
   }
 
+  let etudianteFeminin = false;
+
   function afficher(reponse, numero) {
+    etudianteFeminin = !!reponse.feminin;
     $("identifiant").textContent = numero;
 
     const conteneur = $("competences");

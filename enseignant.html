@@ -481,8 +481,8 @@
         const v = e.notes[m];
         let txt = "—", cl = "";
         if (typeof v === "number") { txt = nb1.format(v); if (v < etat.seuils.validation) cl = "bas"; }
-        else if (v === "ABS") txt = "Absent";
-        else if (v === "VAL") txt = "Validé";
+        else if (v === "ABS") txt = e.feminin ? "Absente" : "Absent";
+        else if (v === "VAL") txt = e.feminin ? "Validée" : "Validé";
         ul.appendChild(el("li", null, [el("span", { text: m }), el("span", { class: cl, text: txt })]));
       });
       grille.appendChild(el("div", { class: "detail-bloc" }, [titre, ul]));
