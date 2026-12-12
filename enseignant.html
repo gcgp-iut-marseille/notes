@@ -137,6 +137,7 @@
   .etu-num { color: var(--encre-douce); font-size: 0.8125rem; }
   td.ue { white-space: nowrap; }
   .ue-moyenne { font-weight: 600; }
+  .rang { color: var(--encre-douce); font-size: 0.8125rem; white-space: nowrap; }
   .ue-moyenne.basse { color: var(--echec); }
   .ue-detail { display: block; font-size: 0.8125rem; color: var(--encre-douce); }
   td.ue.niveau-forte { background: var(--echec-fond); }
@@ -456,11 +457,14 @@
     return r * sens;
   }
 
+  const rangTxt = (r) => (r === 1 ? "1er" : r + "e");
+
   function celluleCompetence(c) {
     const td = el("td", { class: "ue" + (c.alerte !== "aucune" ? " niveau-" + c.alerte : "") });
     if (typeof c.moyenne !== "number") { td.textContent = "—"; return td; }
     const basse = c.moyenne < etat.seuils.validation;
     td.appendChild(el("span", { class: "ue-moyenne" + (basse ? " basse" : ""), text: nb2.format(c.moyenne) }));
+    if (typeof c.rang === "number") td.appendChild(el("span", { class: "rang", text: " (" + rangTxt(c.rang) + ")" }));
     if (typeof c.zscore === "number") td.appendChild(el("span", { class: "ue-detail", text: "z " + signe1.format(c.zscore) }));
     if (typeof c.tendance === "number") td.appendChild(el("span", { class: "ue-detail", text: "évol. " + signe1.format(c.tendance) + " pt" }));
     return td;
@@ -481,13 +485,13 @@
     codesAffiches().forEach((code) => {
       const c = e.competences[code];
       const titre = el("h3", { text: nomCompetence(code) }, [
-        el("small", { text: typeof c.moyenne === "number" ? nb2.format(c.moyenne) + "/20" : "pas de moyenne" })
+        el("small", { text: typeof c.moyenne === "number" ? nb2.format(c.moyenne) + "/20" + (typeof c.rang === "number" ? " (" + rangTxt(c.rang) + ")" : "") : "pas de moyenne" })
       ]);
       const ul = el("ul", { class: "notes-liste" });
       (parUE[code] || []).forEach((m) => {
         const v = e.notes[m];
         let txt = "—", cl = "";
-        if (typeof v === "number") { txt = nb1.format(v); if (v < etat.seuils.validation) cl = "bas"; }
+        if (typeof v === "number") { txt = nb1.format(v); if (v < etat.seuils.validation) cl = "bas"; const rg = (e.rangsMatieres || {})[m]; if (typeof rg === "number") txt += " (" + rangTxt(rg) + ")"; }
         else if (v === "ABS") txt = e.feminin ? "Absente" : "Absent";
         else if (v === "VAL") txt = e.feminin ? "Validée" : "Validé";
         ul.appendChild(el("li", null, [el("span", { text: m }), el("span", { class: cl, text: txt })]));

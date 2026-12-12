@@ -278,6 +278,13 @@
     return '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   }
 
+  let classementsEtu = { competences: {}, matieres: {} };
+  const rangTxt = (r) => (r === 1 ? "1er" : r + "e");
+  function rangDe(type, cle) {
+    const c = (classementsEtu[type] || {})[cle];
+    return c && typeof c.rang === "number" ? c : null;
+  }
+
   function carteCompetence(code, donnees) {
     const moyenne = donnees && typeof donnees.moyenne === "number" ? donnees.moyenne : null;
     const etat = moyenne === null ? "attente" : (donnees.validee ? "ok" : "ko");
@@ -298,7 +305,10 @@
     const carte = el("div", { class: "competence " + etat }, [tete]);
 
     if (moyenne !== null) {
-      carte.appendChild(el("p", { class: "moyenne" }, [nombre.format(moyenne), el("small", { text: "/20" })]));
+      const rgC = rangDe("competences", code);
+      const pM = el("p", { class: "moyenne" }, [nombre.format(moyenne), el("small", { text: "/20" })]);
+      if (rgC) pM.appendChild(el("small", { class: "rang", title: rangTxt(rgC.rang) + " sur " + rgC.sur, text: " (" + rangTxt(rgC.rang) + ")" }));
+      carte.appendChild(pM);
 
       const remplissage = el("div", { class: "echelle-remplissage" });
       const echelle = el("div", {
@@ -326,8 +336,9 @@
     }
     const gauche = el("span", null, [matiere]);
     if (sousTitre) gauche.appendChild(el("span", { class: "matiere-date", text: sousTitre }));
+    const rgN = aNote ? rangDe("matieres", matiere) : null;
     const droite = aNote
-      ? el("span", { class: "note" + (valeur < SEUIL ? " basse" : "") }, [nombre.format(valeur), el("small", { text: "/20" })])
+      ? el("span", { class: "note" + (valeur < SEUIL ? " basse" : "") }, [nombre.format(valeur), el("small", { text: "/20" })].concat(rgN ? [el("small", { class: "rang", title: rangTxt(rgN.rang) + " sur " + rgN.sur, text: " (" + rangTxt(rgN.rang) + ")" })] : []))
       : el("span", { class: "note discret", text: "—" });
     return el("li", null, [gauche, droite]);
   }
@@ -336,6 +347,7 @@
 
   function afficher(reponse, numero) {
     etudianteFeminin = !!reponse.feminin;
+    classementsEtu = reponse.classements || { competences: {}, matieres: {} };
     $("identifiant").textContent = numero;
 
     const conteneur = $("competences");
