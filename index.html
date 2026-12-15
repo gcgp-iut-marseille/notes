@@ -158,6 +158,12 @@
     border-top: 1px solid var(--trait);
   }
   .liste li:first-child { border-top: 0; }
+  .liste li { flex-wrap: wrap; }
+  .liste li.cliquable { cursor: pointer; }
+  .liste li.cliquable:hover { background: rgba(127, 127, 127, 0.07); }
+  .stats-matiere { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.875rem; color: var(--encre-douce); padding-top: 4px; }
+  .stats-matiere[hidden] { display: none; }
+  .stats-matiere strong { color: var(--encre); font-weight: 600; }
   .note { font-weight: 600; white-space: nowrap; }
   .note small { font-weight: 400; color: var(--encre-douce); margin-left: 2px; }
   .note.basse { color: var(--echec); }
@@ -279,6 +285,7 @@
   }
 
   let classementsEtu = { competences: {}, matieres: {} };
+  let statsEtu = {};
   const rangTxt = (r) => (r === 1 ? "1er" : r + "e");
   function rangDe(type, cle) {
     const c = (classementsEtu[type] || {})[cle];
@@ -340,7 +347,30 @@
     const droite = aNote
       ? el("span", { class: "note" + (valeur < SEUIL ? " basse" : "") }, [nombre.format(valeur), el("small", { text: "/20" })].concat(rgN ? [el("small", { class: "rang", title: rangTxt(rgN.rang) + " sur " + rgN.sur, text: " (" + rangTxt(rgN.rang) + ")" })] : []))
       : el("span", { class: "note discret", text: "—" });
-    return el("li", null, [gauche, droite]);
+    const li = el("li", null, [gauche, droite]);
+    const st = aNote ? statsEtu[matiere] : null;
+    if (st) {
+      li.classList.add("cliquable");
+      li.setAttribute("tabindex", "0");
+      li.setAttribute("role", "button");
+      li.setAttribute("aria-expanded", "false");
+      const f = (v) => nombre.format(v);
+      const detail = el("div", { class: "stats-matiere", hidden: "" }, [
+        el("span", null, [el("strong", { text: "Moyenne" }), " " + f(st.moyenne)]),
+        el("span", null, [el("strong", { text: "Médiane" }), " " + f(st.mediane)]),
+        el("span", null, [el("strong", { text: "Min" }), " " + f(st.min)]),
+        el("span", null, [el("strong", { text: "Max" }), " " + f(st.max)])
+      ]);
+      li.appendChild(detail);
+      const basculer = () => {
+        const ouvert = detail.hasAttribute("hidden");
+        if (ouvert) detail.removeAttribute("hidden"); else detail.setAttribute("hidden", "");
+        li.setAttribute("aria-expanded", ouvert ? "true" : "false");
+      };
+      li.addEventListener("click", basculer);
+      li.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); basculer(); } });
+    }
+    return li;
   }
 
   let etudianteFeminin = false;
@@ -348,6 +378,7 @@
   function afficher(reponse, numero) {
     etudianteFeminin = !!reponse.feminin;
     classementsEtu = reponse.classements || { competences: {}, matieres: {} };
+    statsEtu = reponse.statsMatieres || {};
     $("identifiant").textContent = numero;
 
     const conteneur = $("competences");
