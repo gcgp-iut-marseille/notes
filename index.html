@@ -191,7 +191,7 @@
       </div>
 
       <label for="numero">Numéro étudiant</label>
-      <input id="numero" name="numero" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+      <input id="numero" name="numero" type="text" autocomplete="username" autocapitalize="off" spellcheck="false">
 
       <label for="code">Code personnel</label>
       <input id="code" name="code" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
@@ -456,7 +456,7 @@
       erreur.textContent = "Choisis ton nom dans la liste.";
       return;
     }
-    if (!numero || !code) {
+    if (!code || (!numero && !nom)) {
       erreur.textContent = "Renseigne ton numéro étudiant et ton code personnel.";
       return;
     }
@@ -468,7 +468,7 @@
       const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ numero: numero, code: code, nom: nom }) });
       const data = await res.json();
       if (data.success) {
-        afficher(data, numero);
+        afficher(data, numero || nom);
       } else {
         erreur.textContent = data.error || "Connexion impossible.";
       }
