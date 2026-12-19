@@ -213,6 +213,11 @@
   .absents-liste { margin: 4px 0 8px; padding-left: 22px; font-size: 0.875rem; list-style: none; }
   .absents-liste li { display: flex; gap: 14px; align-items: center; padding: 2px 0; }
   .absents-liste .justif { color: var(--encre-douce); font-size: 0.8125rem; white-space: nowrap; }
+  .cellule-etu { display: flex; align-items: center; gap: 10px; }
+  .photo-etu { object-fit: cover; border-radius: 6px; background: var(--trait); }
+  .photo-etu.mini { width: 30px; height: 38px; flex: none; }
+  .photo-etu.grande { width: 96px; height: 120px; border-radius: 8px; }
+  .detail-entete { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
   .legende { margin-top: 12px; max-width: 80ch; }
   .legende p + p { margin-top: 6px; }
   .legende-liste { margin: 0; padding-left: 18px; }
@@ -358,6 +363,11 @@
 
   const codesAffiches = () => (etat.filtreUE ? [etat.filtreUE] : etat.codes);
   const nomCompetence = (c) => (NOMS_COMPETENCES[c] || c);
+  function photoEtu(e, taille) {
+    const src = (etat.donnees && etat.donnees.photos || {})[e.numero];
+    if (!src) return null;
+    return el("img", { class: "photo-etu " + taille, src: src, alt: "Photo de " + (e.nom || ""), loading: "lazy" });
+  }
   const nomAffiche = (e) => e.nom || e.numeroEtudiant || e.numero;
 
   function niveauEtudiant(e) {
@@ -522,8 +532,9 @@
     if ((a.detailNonValidees || []).length) blocAbs.appendChild(ulA);
     else blocAbs.appendChild(el("p", { class: "discret", text: "Aucune absence non justifiée." }));
     if (!anciennePromo()) grille.appendChild(blocAbs);
+    const photoDetail = photoEtu(e, "grande");
     const bloc = el("div", { class: "detail-etudiant" }, [
-      el("p", { class: "discret", text: "N° étudiant : " + (e.numeroEtudiant || "—") }),
+      el("div", { class: "detail-entete" }, (photoDetail ? [photoDetail] : []).concat([el("p", { class: "discret", text: "N° étudiant : " + (e.numeroEtudiant || "—") })])),
       grille
     ]);
     return bloc;
@@ -554,7 +565,8 @@
       const tr = el("tr");
       const bouton = el("button", { type: "button", class: "lien-etu", "aria-expanded": ouvert ? "true" : "false", text: nomAffiche(e) });
       bouton.addEventListener("click", () => { etat.ouverts[e.numero] = !etat.ouverts[e.numero]; rendreEtudiants(); });
-      tr.appendChild(el("td", null, [bouton]));
+      const photoListe = photoEtu(e, "mini");
+      tr.appendChild(el("td", { class: "cellule-etu" }, photoListe ? [photoListe, bouton] : [bouton]));
 
       if (!etat.filtreUE) {
         const tdM = el("td", { class: "ue" });
