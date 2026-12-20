@@ -218,6 +218,12 @@
   .photo-etu.mini { width: 30px; height: 38px; flex: none; }
   .photo-etu.grande { width: 96px; height: 120px; border-radius: 8px; }
   .detail-entete { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .titre-validation { margin: 18px 0 8px; font-size: 1rem; }
+  .validation-grille { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+  .validation-carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 10px 14px; min-width: 190px; }
+  .validation-carte summary { cursor: pointer; font-size: 0.9375rem; font-weight: 400; margin: 0; }
+  .validation-carte summary strong { font-size: 1.25rem; margin-right: 4px; }
+  .validation-liste { margin: 8px 0 0; padding-left: 18px; font-size: 0.8125rem; color: var(--encre-douce); }
   .legende { margin-top: 12px; max-width: 80ch; }
   .legende p + p { margin-top: 6px; }
   .legende-liste { margin: 0; padding-left: 18px; }
@@ -250,6 +256,7 @@
 
     <h2>La promotion par compétence</h2>
     <div class="synthese" id="synthese"></div>
+    <div id="repartition-validation"></div>
 
     <div class="onglets" role="tablist">
       <button class="onglet" role="tab" id="onglet-etudiants" aria-selected="true" type="button">Étudiants</button>
@@ -421,6 +428,33 @@
         dl
       ]));
     });
+  }
+
+  function rendreRepartitionValidation() {
+    const zone = $("repartition-validation");
+    zone.textContent = "";
+    const codes = Object.keys(etat.donnees.statsClasse || {});
+    const total = codes.length;
+    if (!total) return;
+    const groupes = {};
+    for (let k = total; k >= 0; k--) groupes[k] = [];
+    etat.donnees.etudiants.forEach((e) => {
+      const nb = codes.filter((c) => e.competences[c] && typeof e.competences[c].moyenne === "number" && e.competences[c].moyenne >= etat.seuils.validation).length;
+      groupes[nb].push(e);
+    });
+    const cartes = [];
+    for (let k = total; k >= 0; k--) {
+      const liste = groupes[k].slice().sort((a, b) => nomAffiche(a).localeCompare(nomAffiche(b), "fr"));
+      const titre = k === total ? "Toutes les compétences validées" : k === 0 ? "Aucune compétence validée" : k + " compétence" + (k > 1 ? "s" : "") + " validée" + (k > 1 ? "s" : "");
+      const carte = el("details", { class: "validation-carte" }, [
+        el("summary", null, [el("strong", { text: String(liste.length) }), " " + titre]),
+        el("ul", { class: "validation-liste" }, liste.map((e) => el("li", { text: nomAffiche(e) })))
+      ]);
+      cartes.push(carte);
+    }
+    zone.appendChild(el("h3", { class: "titre-validation", text: "Étudiants selon le nombre de compétences validées (moyenne ≥ " + nb1.format(etat.seuils.validation) + ")" }));
+    zone.appendChild(el("div", { class: "validation-grille" }, cartes));
+    zone.appendChild(el("p", { class: "discret", text: "Une compétence sans moyenne compte comme non validée." }));
   }
 
   /* ---------- Vue Étudiants ---------- */
@@ -817,6 +851,7 @@
     const alertes = etat.donnees.etudiants.filter((e) => niveauEtudiant(e) !== "aucune").length;
     $("resume").textContent = (etat.promo === "2526" ? "Promotion 2025-2026 · " : etat.promo === "2425" ? "Promotion 2024-2025 · " : "Promotion 2026-2027 · ") + n + " étudiants, " + alertes + " en alerte ou à surveiller";
     rendreSynthese();
+    rendreRepartitionValidation();
     const vueEtu = etat.vue === "etudiants";
     $("vue-etudiants").hidden = !vueEtu;
     $("vue-matieres").hidden = vueEtu;
